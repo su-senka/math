@@ -298,10 +298,11 @@ std::array<Real, 3> cubic_roots(Real a, Real b, Real c, Real d) {
         if (df != 0) {
             Real d2f = fma(6 * a, r, 2 * b);
             Real denom = 2 * df * df - f * d2f;
-            if (denom != 0) {
-                r -= 2 * f * df / denom;
-            } else {
-                r -= f / df;
+            Real x = denom != 0 ? r - 2 * f * df / denom : r - f / df;
+            // Near a triple root f, f' and f'' all cancel and the step can go far
+            // off, so only take a large step if it doesn't make things worse:
+            if (!(abs(x - r) > sqrt(std::numeric_limits<Real>::epsilon()) * abs(r)) || solves(x) || abs(fma(fma(fma(a, x, b), x, c), x, d)) <= abs(f)) {
+                r = x;
             }
         }
     }
