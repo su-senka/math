@@ -69,6 +69,23 @@ int exponent_of(Real v)
     return x;
 }
 
+// The exponent of the largest of |b/a|, |c/a|^(1/2), |d/a|^(1/3), ... from the
+// exponents alone, for when one of the quotients overflows:
+template <typename Real>
+int root_scale_exponent(Real a, std::initializer_list<Real> coefficients)
+{
+    int e = exponent_of(a);
+    int k = (std::numeric_limits<int>::min)();
+    int n = 1;
+    for (Real v : coefficients) {
+        if (v != 0) {
+            k = (std::max)(k, (exponent_of(v) - e) / n);
+        }
+        ++n;
+    }
+    return k == (std::numeric_limits<int>::min)() ? 0 : k;
+}
+
 // quadratic_roots, but solved for y = x/2^k with the leading coefficient scaled
 // near 1, so b/a, c/a and the discriminant can't overflow or underflow for
 // representable roots. The scaling is exact, so the roots are the same otherwise:
@@ -171,6 +188,8 @@ std::array<Real, 3> cubic_roots(Real a, Real b, Real c, Real d) {
         int k = 0;
         if ((BOOST_MATH_NAMESPACE::isfinite)(scale)) {
             frexp(scale, &k);
+        } else if ((BOOST_MATH_NAMESPACE::isfinite)(a) && (BOOST_MATH_NAMESPACE::isfinite)(b) && (BOOST_MATH_NAMESPACE::isfinite)(c) && (BOOST_MATH_NAMESPACE::isfinite)(d)) {
+            k = detail::root_scale_exponent<Real>(a, {b, c, d});
         }
         if (k > std::numeric_limits<Real>::max_exponent / 7 || k < std::numeric_limits<Real>::min_exponent / 7) {
             int e = 0;

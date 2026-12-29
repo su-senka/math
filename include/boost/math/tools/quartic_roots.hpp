@@ -142,6 +142,8 @@ std::array<Real, 4> quartic_roots(Real a, Real b, Real c, Real d, Real e) {
         int k = 0;
         if ((BOOST_MATH_NAMESPACE::isfinite)(scale)) {
             frexp(scale, &k);
+        } else if ((BOOST_MATH_NAMESPACE::isfinite)(a) && (BOOST_MATH_NAMESPACE::isfinite)(b) && (BOOST_MATH_NAMESPACE::isfinite)(c) && (BOOST_MATH_NAMESPACE::isfinite)(d) && (BOOST_MATH_NAMESPACE::isfinite)(e)) {
+            k = detail::root_scale_exponent<Real>(a, {b, c, d, e});
         }
         if (k > std::numeric_limits<Real>::max_exponent / 7 || k < std::numeric_limits<Real>::min_exponent / 7) {
             int s = 0;

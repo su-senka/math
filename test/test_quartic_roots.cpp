@@ -230,6 +230,12 @@ void test_scaled_spread_roots()
     CHECK_ULP_CLOSE(ldexp(-5.0, -260), roots[1], 4);
     CHECK_ULP_CLOSE(ldexp(7.0, -320), roots[2], 4);
     CHECK_ULP_CLOSE(ldexp(3.0, 120), roots[3], 4);
+    // Roots -5*2^280, 2^220, 7*2^240 and 3*2^280 with a = 2^-600, where e/a overflows:
+    roots = quartic_roots(ldexp(1.0, -600), 9.3633527093545909e-97, -1.3642420526605504e-11, 1.6872851763462709e+62, -2.8430695105731012e+128);
+    CHECK_ULP_CLOSE(ldexp(-5.0, 280), roots[0], 4);
+    CHECK_ULP_CLOSE(ldexp(1.0, 220), roots[1], 4);
+    CHECK_ULP_CLOSE(ldexp(7.0, 240), roots[2], 4);
+    CHECK_ULP_CLOSE(ldexp(3.0, 280), roots[3], 4);
     // The resolvent cubic has coefficients near 2^632, and rescaled it has a
     // nearly triple root, where the cubic's Halley step went far off:
     roots = quartic_roots(1.0, 9.4780909646725156e+31, -4.3863239727207759e+46, -9.6913861721330029e+50, -8028234500.0823755);

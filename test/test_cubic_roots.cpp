@@ -245,6 +245,11 @@ void test_scaled_spread_roots() {
     CHECK_ULP_CLOSE(ldexp(-1.0, -557), roots[0], 4);
     CHECK_ULP_CLOSE(ldexp(1.0, -557), roots[1], 4);
     CHECK_ULP_CLOSE(ldexp(1.75, -139), roots[2], 4);
+    // Roots -5*2^340, 3*2^340 and 7*2^340 with a = 2^-600, where d/a overflows:
+    roots = cubic_roots(ldexp(1.0, -600), ldexp(-5.0, -260), ldexp(-29.0, 80), ldexp(105.0, 420));
+    CHECK_ULP_CLOSE(ldexp(-5.0, 340), roots[0], 4);
+    CHECK_ULP_CLOSE(ldexp(3.0, 340), roots[1], 4);
+    CHECK_ULP_CLOSE(ldexp(7.0, 340), roots[2], 4);
     // Rounded to double this is a nearly triple root at -b/3, where f, f' and f''
     // all cancel. The Halley step from there went to 0.68 (#1761 review):
     roots = cubic_roots(1.0, -0.51181608667677492, 0.087318568860375992, -0.0049656720231482376);
